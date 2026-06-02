@@ -1,6 +1,6 @@
 # Trading Backend (NestJS test task)
 
-NestJS + MongoDB backend skeleton with cookie-based JWT auth, role-based access
+NestJS + MongoDB backend API with cookie-based JWT auth, role-based access
 control, default-admin seeding, Symbols CRUD, Socket.IO subscriptions, and
 Binance price forwarding.
 
@@ -39,7 +39,7 @@ npm run seed
 
 ---
 
-## What works in this skeleton
+## Implemented features
 - Config via `.env` (validated with Joi)
 - Mongoose connection
 - `User` schema + roles (`client`, `admin`)
@@ -72,11 +72,6 @@ npm run seed
 - Swagger with cookie auth
 - Non-mutating local checks: `npm run build`, `npm run lint`, `npm run format:check`
 
-## What is still planned
-- Swagger/manual polish and deeper runtime testing with live Binance + Socket.IO clients.
-
----
-
 ## Project structure
 ```
 src/
@@ -103,21 +98,3 @@ src/
     binance-provider/          Binance WS provider + price forwarding
     health/                    public API/Mongo health check
 ```
-
-## Commit plan
-1. chore: bootstrap NestJS project + tooling
-2. chore: docker + compose + env config + mongoose connection
-3. feat: common layer (enums, decorators, guards, pipes, interceptors)
-4. feat: users schema + roles
-5. feat: auth — jwt access/refresh in httpOnly cookies
-6. feat: seed default admin
-7. feat: symbols CRUD + paginated POST /symbols/all
-8. feat: admin module — create / remove client
-9. feat: client module — /me, /symbols
-10. feat: socket.io gateway — handshake auth + subscribe/unsubscribe
-11. feat: admin disable-socket (force-drop client connection)
-12. feat: binance provider — WS stream + price forwarding to clients
-13. docs: swagger polish + README
-
-Core task modules are implemented; remaining work is docs polish and live
-end-to-end verification.
