@@ -15,7 +15,7 @@ export class SymbolEntity {
   @Prop({ default: 0 })
   price: number;
 
-  @Prop({ required: true, uppercase: true, trim: true })
+  @Prop({ required: true, unique: true, uppercase: true, trim: true })
   providerSymbol: string;
 }
 

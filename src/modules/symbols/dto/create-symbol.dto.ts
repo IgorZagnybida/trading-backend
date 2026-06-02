@@ -1,6 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
   IsBoolean,
+  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -10,10 +11,12 @@ import {
 export class CreateSymbolDto {
   @ApiProperty({ example: "Bitcoin" })
   @IsString()
+  @IsNotEmpty()
   name: string;
 
   @ApiProperty({ example: "BTCUSDT", description: "Binance stream symbol" })
   @IsString()
+  @IsNotEmpty()
   providerSymbol: string;
 
   @ApiProperty({ required: false, default: false })

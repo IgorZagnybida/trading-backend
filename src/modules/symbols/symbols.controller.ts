@@ -1,13 +1,76 @@
-import { Controller } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+} from "@nestjs/common";
+import {
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from "@nestjs/swagger";
+import { Types } from "mongoose";
+import { Roles } from "../../common/decorators/roles.decorator";
+import { Role } from "../../common/enums/role.enum";
+import { ParseObjectIdPipe } from "../../common/pipes/parse-object-id.pipe";
+import { CreateSymbolDto } from "./dto/create-symbol.dto";
+import { PaginatedSymbolsResponseDto } from "./dto/paginated-symbols-response.dto";
+import { PaginationDto } from "./dto/pagination.dto";
+import { SymbolResponseDto } from "./dto/symbol-response.dto";
+import { UpdateSymbolDto } from "./dto/update-symbol.dto";
 import { SymbolsService } from "./symbols.service";
 
 @ApiTags("symbols")
 @ApiCookieAuth("access_token")
+@Roles(Role.Admin)
 @Controller("symbols")
 export class SymbolsController {
   constructor(private readonly symbols: SymbolsService) {}
 
-  // TODO (commit 7): admin-only CRUD (@Roles(Role.Admin)) +
-  //   POST /symbols/all  -> paginated list (total, page, count, lastPage)
+  @Post("all")
+  @ApiOperation({ summary: "Get paginated symbols list" })
+  @ApiOkResponse({ type: PaginatedSymbolsResponseDto })
+  all(@Body() dto: PaginationDto) {
+    return this.symbols.paginate(dto);
+  }
+
+  @Post()
+  @ApiOperation({ summary: "Create a symbol" })
+  @ApiCreatedResponse({ type: SymbolResponseDto })
+  create(@Body() dto: CreateSymbolDto) {
+    return this.symbols.create(dto);
+  }
+
+  @Get(":id")
+  @ApiOperation({ summary: "Get a symbol by id" })
+  @ApiParam({ name: "id", description: "Symbol Mongo ObjectId" })
+  @ApiOkResponse({ type: SymbolResponseDto })
+  findOne(@Param("id", ParseObjectIdPipe) id: Types.ObjectId) {
+    return this.symbols.findOne(id.toString());
+  }
+
+  @Put(":id")
+  @ApiOperation({ summary: "Update a symbol" })
+  @ApiParam({ name: "id", description: "Symbol Mongo ObjectId" })
+  @ApiOkResponse({ type: SymbolResponseDto })
+  update(
+    @Param("id", ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: UpdateSymbolDto,
+  ) {
+    return this.symbols.update(id.toString(), dto);
+  }
+
+  @Delete(":id")
+  @ApiOperation({ summary: "Delete a symbol" })
+  @ApiParam({ name: "id", description: "Symbol Mongo ObjectId" })
+  @ApiOkResponse({ schema: { example: { success: true } } })
+  remove(@Param("id", ParseObjectIdPipe) id: Types.ObjectId) {
+    return this.symbols.remove(id.toString());
+  }
 }
