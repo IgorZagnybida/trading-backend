@@ -128,9 +128,6 @@ export class SymbolsService {
     return symbol ? this.toClientResponse(symbol) : null;
   }
 
-  // On create -> call BinanceProvider.subscribe(providerSymbol)  (commit 12)
-  // On remove -> call BinanceProvider.unsubscribe(providerSymbol) (commit 12)
-
   private async findByIdOrThrow(id: string): Promise<SymbolDocument> {
     const symbol = await this.model.findById(id).exec();
     if (!symbol) {

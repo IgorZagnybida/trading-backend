@@ -17,7 +17,6 @@ export class SeederService implements OnApplicationBootstrap {
     await this.seedAdmin();
   }
 
-  /** Idempotent: only creates the default admin if it does not exist yet. */
   async seedAdmin(): Promise<void> {
     const email = this.config.getOrThrow<string>("admin.email");
     const existing = await this.users.findByEmailWithSecret(email);

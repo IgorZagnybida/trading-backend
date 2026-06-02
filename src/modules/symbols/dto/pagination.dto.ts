@@ -16,7 +16,6 @@ export class PaginationDto {
   count = 10;
 }
 
-// Response shape required by the task: { total, page, count, lastPage }
 export class PaginatedResult<T> {
   data: T[];
   total: number;

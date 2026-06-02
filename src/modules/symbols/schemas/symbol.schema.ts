@@ -3,7 +3,6 @@ import { HydratedDocument } from "mongoose";
 
 export type SymbolDocument = HydratedDocument<SymbolEntity>;
 
-// Named SymbolEntity to avoid clashing with the global `Symbol`.
 @Schema({ timestamps: true, collection: "symbols" })
 export class SymbolEntity {
   @Prop({ required: true, unique: true, trim: true })

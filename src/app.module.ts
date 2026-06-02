@@ -37,8 +37,6 @@ import { SeederModule } from "./seeds/seeder.module";
     BinanceProviderModule,
   ],
   providers: [
-    // Global auth: every HTTP route requires a valid access_token cookie
-    // unless marked @Public(). RolesGuard then enforces @Roles(...).
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],

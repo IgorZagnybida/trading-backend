@@ -3,10 +3,6 @@ import { Logger } from "@nestjs/common";
 import { AppModule } from "../app.module";
 import { SeederService } from "./seeder.service";
 
-/**
- * Standalone seeding entrypoint: `npm run seed`.
- * (Seeding also runs automatically on application bootstrap.)
- */
 async function run() {
   const app = await NestFactory.createApplicationContext(AppModule);
   try {

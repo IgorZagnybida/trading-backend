@@ -9,7 +9,6 @@ export class User {
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email: string;
 
-  // select:false -> never leaks unless explicitly .select('+passwordHash')
   @Prop({ required: true, select: false })
   passwordHash: string;
 
