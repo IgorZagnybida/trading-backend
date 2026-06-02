@@ -7,6 +7,10 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { User, UserDocument } from "./schemas/user.schema";
 import { Role } from "../../common/enums/role.enum";
+import {
+  PaginatedResult,
+  PaginationDto,
+} from "../../common/dto/pagination.dto";
 
 export interface PublicUser {
   id: string;
@@ -77,6 +81,33 @@ export class UsersService {
     const user = await this.findClientByIdOrThrow(id);
     user.socketEnabled = enabled;
     return user.save();
+  }
+
+  async paginateClients(
+    dto: PaginationDto = new PaginationDto(),
+  ): Promise<PaginatedResult<PublicUser>> {
+    const page = dto.page ?? 1;
+    const count = dto.count ?? 10;
+    const skip = (page - 1) * count;
+    const filter = { role: Role.Client };
+
+    const [users, total] = await Promise.all([
+      this.userModel
+        .find(filter)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(count)
+        .exec(),
+      this.userModel.countDocuments(filter).exec(),
+    ]);
+
+    return {
+      data: users.map((user) => this.toPublicUser(user)),
+      total,
+      page,
+      count,
+      lastPage: Math.ceil(total / count),
+    };
   }
 
   async deleteById(id: string): Promise<boolean> {

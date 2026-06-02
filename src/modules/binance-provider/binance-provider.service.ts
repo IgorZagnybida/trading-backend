@@ -41,6 +41,7 @@ export class BinanceProviderService
   private readonly lastPersistedAt = new Map<string, number>();
   private stream: WebsocketStream | null = null;
   private hasOpened = false;
+  private resubscribeInProgress = false;
 
   constructor(
     private readonly config: ConfigService,
@@ -106,7 +107,13 @@ export class BinanceProviderService
 
     const streamName = this.streamName(normalized);
     if (this.stream?.isConnected()) {
-      this.stream.unsubscribe(streamName);
+      try {
+        this.stream.unsubscribe(streamName);
+      } catch (err) {
+        this.logger.warn(
+          `Could not unsubscribe Binance stream ${streamName}: ${(err as Error).message}`,
+        );
+      }
     }
 
     this.lastPersistedAt.delete(normalized);
@@ -179,12 +186,31 @@ export class BinanceProviderService
   }
 
   private resubscribeAll(): void {
-    if (this.subscribed.size === 0 || !this.stream?.isConnected()) {
+    const stream = this.stream;
+    if (
+      this.resubscribeInProgress ||
+      this.subscribed.size === 0 ||
+      !stream?.isConnected()
+    ) {
       return;
     }
 
-    this.stream.subscribe(this.streamsFromSubscribed());
-    this.logger.log(`Re-subscribed ${this.subscribed.size} Binance stream(s)`);
+    const streams = this.streamsFromSubscribed();
+    if (streams.length === 0) {
+      return;
+    }
+
+    this.resubscribeInProgress = true;
+    try {
+      stream.subscribe(streams);
+      this.logger.log(`Re-subscribed ${streams.length} Binance stream(s)`);
+    } catch (err) {
+      this.logger.error(
+        `Failed to re-subscribe Binance streams: ${(err as Error).message}`,
+      );
+    } finally {
+      this.resubscribeInProgress = false;
+    }
   }
 
   private ensureStream(): WebsocketStream {
@@ -223,6 +249,7 @@ export class BinanceProviderService
     this.stream.disconnect();
     this.stream = null;
     this.hasOpened = false;
+    this.resubscribeInProgress = false;
   }
 
   private handleMessage(data: string): void {

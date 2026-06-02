@@ -1,7 +1,7 @@
 # Trading Backend (NestJS test task)
 
 NestJS + MongoDB backend skeleton with cookie-based JWT auth, role-based access
-control, default-admin seeding, and prepared modules for Symbols, Socket.IO, and
+control, default-admin seeding, Symbols CRUD, Socket.IO subscriptions, and
 Binance price forwarding.
 
 ## Stack
@@ -48,18 +48,24 @@ npm run seed
   - refresh-token rotation (hashed in DB)
 - **Admin**: `POST /admin/create`, `PUT /admin/disable-socket/:id`, `DELETE /admin/remove/:id`
   - admin-only via role guard
+  - `POST /admin/clients/all` returns paginated clients: `{ data, total, page, count, lastPage }`
+  - `PUT /admin/enable-socket/:id` restores socket access for a client
   - client socket disable emits an event and drops live sockets
 - **Symbols**: `POST /symbols`, `GET /symbols/:id`, `PUT /symbols/:id`, `DELETE /symbols/:id`, `POST /symbols/all`
   - admin-only CRUD for `{ name, public, price, providerSymbol }`
   - paginated `/all` response: `{ data, total, page, count, lastPage }`
 - **Client**: `GET /client/me`, `GET /client/symbols`
   - client-only profile and public symbols list
+  - public symbols hide internal Binance `providerSymbol`
   - Socket.IO auth via `access_token` cookie
   - socket events: `subscribe` / `unsubscribe` with `{ name }`, receives `price`
+- **Health**: `GET /health`
+  - public endpoint with API and MongoDB status
 - **BinanceProvider**:
   - connects to Binance Spot WebSocket streams with `@binance/connector-typescript`
   - subscribes existing DB symbols on bootstrap and new symbols on create
   - maps `providerSymbol` ticks to client-facing symbol `name` and emits socket prices
+  - re-subscribes tracked streams after provider reconnect
 - Global `JwtAuthGuard` + `RolesGuard`, `@Public()` / `@Roles()` / `@CurrentUser()`
 - `ValidationPipe`, `ParseObjectIdPipe`, logging/transform interceptors
 - Default-admin seeder + standalone `npm run seed`
@@ -81,7 +87,8 @@ src/
   common/
     enums/                     Role
     decorators/                @Roles, @Public, @CurrentUser
-    guards/                    JwtAuthGuard, RolesGuard, WsJwtGuard
+    guards/                    JwtAuthGuard, RolesGuard
+    dto/                       shared request/response DTOs
     pipes/                     ParseObjectIdPipe
     interceptors/              Logging, Transform
   seeds/                       default-admin seeder + seed.ts entrypoint
@@ -93,6 +100,7 @@ src/
     symbols/                   Symbol CRUD + pagination
     client/                    /me, /symbols + ClientGateway subscriptions
     binance-provider/          Binance WS provider + price forwarding
+    health/                    public API/Mongo health check
 ```
 
 ## Commit plan

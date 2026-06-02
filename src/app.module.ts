@@ -16,6 +16,7 @@ import { AdminModule } from "./modules/admin/admin.module";
 import { SymbolsModule } from "./modules/symbols/symbols.module";
 import { ClientModule } from "./modules/client/client.module";
 import { BinanceProviderModule } from "./modules/binance-provider/binance-provider.module";
+import { HealthModule } from "./modules/health/health.module";
 import { SeederModule } from "./seeds/seeder.module";
 
 @Module({
@@ -35,6 +36,7 @@ import { SeederModule } from "./seeds/seeder.module";
     AdminModule,
     ClientModule,
     BinanceProviderModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

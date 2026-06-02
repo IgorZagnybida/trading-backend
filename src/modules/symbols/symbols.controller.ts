@@ -17,11 +17,11 @@ import {
 } from "@nestjs/swagger";
 import { Types } from "mongoose";
 import { Roles } from "../../common/decorators/roles.decorator";
+import { PaginationDto } from "../../common/dto/pagination.dto";
 import { Role } from "../../common/enums/role.enum";
 import { ParseObjectIdPipe } from "../../common/pipes/parse-object-id.pipe";
 import { CreateSymbolDto } from "./dto/create-symbol.dto";
 import { PaginatedSymbolsResponseDto } from "./dto/paginated-symbols-response.dto";
-import { PaginationDto } from "./dto/pagination.dto";
 import { SymbolResponseDto } from "./dto/symbol-response.dto";
 import { UpdateSymbolDto } from "./dto/update-symbol.dto";
 import { SymbolsService } from "./symbols.service";

@@ -7,7 +7,10 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { ClientSymbolResponseDto } from "./dto/client-symbol-response.dto";
 import { CreateSymbolDto } from "./dto/create-symbol.dto";
-import { PaginatedResult, PaginationDto } from "./dto/pagination.dto";
+import {
+  PaginatedResult,
+  PaginationDto,
+} from "../../common/dto/pagination.dto";
 import { SymbolResponseDto } from "./dto/symbol-response.dto";
 import { UpdateSymbolDto } from "./dto/update-symbol.dto";
 import { SymbolEntity, SymbolDocument } from "./schemas/symbol.schema";

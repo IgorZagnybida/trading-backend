@@ -5,6 +5,10 @@ import {
   USER_DISCONNECT_EVENT,
   UserDisconnectEvent,
 } from "../../events/user.event";
+import {
+  PaginatedResult,
+  PaginationDto,
+} from "../../common/dto/pagination.dto";
 import { Role } from "../../common/enums/role.enum";
 import { UsersService } from "../users/users.service";
 import { AdminClientResponseDto } from "./dto/admin-client-response.dto";
@@ -38,9 +42,20 @@ export class AdminService {
     }
   }
 
+  listClients(
+    dto: PaginationDto = new PaginationDto(),
+  ): Promise<PaginatedResult<AdminClientResponseDto>> {
+    return this.users.paginateClients(dto);
+  }
+
   async disableSocket(id: string): Promise<{ success: true }> {
     await this.users.setClientSocketEnabled(id, false);
     this.emitDisconnect(id);
+    return { success: true };
+  }
+
+  async enableSocket(id: string): Promise<{ success: true }> {
+    await this.users.setClientSocketEnabled(id, true);
     return { success: true };
   }
 
