@@ -1,0 +1,35 @@
+services:
+  api:
+    build:
+      context: .
+      target: development
+    env_file:
+      - path: .env.example
+      - path: .env
+        required: false
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/trading
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - ./src:/app/src
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongodb_data:

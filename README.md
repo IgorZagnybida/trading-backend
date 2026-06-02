@@ -1,0 +1,103 @@
+# Trading Backend (NestJS test task)
+
+NestJS + MongoDB backend skeleton with cookie-based JWT auth, role-based access
+control, default-admin seeding, and prepared modules for Symbols, Socket.IO, and
+Binance price forwarding.
+
+## Stack
+NestJS 11 · Mongoose 8 · MongoDB 7 · Socket.IO 4 · Swagger · Docker Compose ·
+`node:22-bookworm-slim`
+
+---
+
+## Run with Docker (recommended)
+```bash
+cp .env.example .env       # recommended; docker-compose also loads defaults
+docker compose up --build
+```
+- API: http://localhost:3000
+- Swagger: http://localhost:3000/docs
+- A default admin is seeded on first boot.
+
+## Run locally (without Docker)
+You need a MongoDB running on localhost.
+```bash
+npm install
+# edit .env: MONGO_URI=mongodb://localhost:27017/trading
+npm run start:dev
+```
+
+## Default admin
+Created automatically by the seeder (idempotent) from `.env`:
+- email: `ADMIN_EMAIL` (default `admin@example.com`)
+- password: `ADMIN_PASSWORD` (default `Admin12345!`)
+
+Re-run seeding manually any time:
+```bash
+npm run seed
+```
+
+---
+
+## What works in this skeleton
+- Config via `.env` (validated with Joi)
+- Mongoose connection
+- `User` schema + roles (`client`, `admin`)
+- **Auth**: `POST /login`, `PUT /refresh`, `PUT /logout`
+  - access + refresh JWT stored in **httpOnly cookies**
+  - refresh-token rotation (hashed in DB)
+- Global `JwtAuthGuard` + `RolesGuard`, `@Public()` / `@Roles()` / `@CurrentUser()`
+- `ValidationPipe`, `ParseObjectIdPipe`, logging/transform interceptors
+- Default-admin seeder + standalone `npm run seed`
+- Swagger with cookie auth
+- Non-mutating local checks: `npm run build`, `npm run lint`, `npm run format:check`
+
+## What is stubbed (see TODOs, mapped to the commit plan)
+- `symbols` — CRUD + paginated `POST /symbols/all`
+- `admin` — create / disable-socket / remove client
+- `client` — `/me`, `/symbols`, Socket.IO gateway (subscribe / unsubscribe)
+- `binance-provider` — WS connect, subscribe on symbol create, price forwarding
+  - install when implementing: `npm install @binance/connector-typescript`
+
+---
+
+## Project structure
+```
+src/
+  main.ts                      app bootstrap (cookies, CORS, Swagger, ValidationPipe)
+  app.module.ts                module wiring + global guards
+  config/                      configuration + Joi env validation
+  database/                    Mongoose connection
+  common/
+    enums/                     Role
+    decorators/                @Roles, @Public, @CurrentUser
+    guards/                    JwtAuthGuard, RolesGuard, WsJwtGuard
+    pipes/                     ParseObjectIdPipe
+    interceptors/              Logging, Transform
+  seeds/                       default-admin seeder + seed.ts entrypoint
+  events/                      TickEvent contract
+  modules/
+    users/                     User schema + service
+    auth/                      root login/logout/refresh, JWT strategies, guards
+    admin/                     admin-only client management (stub)
+    symbols/                   Symbol CRUD + pagination (stub)
+    client/                    /me, /symbols + ClientGateway (stub)
+    binance-provider/          Binance WS provider (stub)
+```
+
+## Commit plan
+1. chore: bootstrap NestJS project + tooling
+2. chore: docker + compose + env config + mongoose connection
+3. feat: common layer (enums, decorators, guards, pipes, interceptors)
+4. feat: users schema + roles
+5. feat: auth — jwt access/refresh in httpOnly cookies
+6. feat: seed default admin
+7. feat: symbols CRUD + paginated POST /symbols/all
+8. feat: admin module — create / remove client
+9. feat: client module — /me, /symbols
+10. feat: socket.io gateway — handshake auth + subscribe/unsubscribe
+11. feat: admin disable-socket (force-drop client connection)
+12. feat: binance provider — WS stream + price forwarding to clients
+13. docs: swagger polish + README
+
+Commits 1–6 are implemented in this skeleton; 7–13 fill the stubs.
