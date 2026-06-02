@@ -11,17 +11,23 @@ import { PaginatedResult, PaginationDto } from "./dto/pagination.dto";
 import { SymbolResponseDto } from "./dto/symbol-response.dto";
 import { UpdateSymbolDto } from "./dto/update-symbol.dto";
 import { SymbolEntity, SymbolDocument } from "./schemas/symbol.schema";
+import { BinanceProviderService } from "../binance-provider/binance-provider.service";
 
 @Injectable()
 export class SymbolsService {
   constructor(
     @InjectModel(SymbolEntity.name)
     private readonly model: Model<SymbolDocument>,
+    private readonly binanceProvider: BinanceProviderService,
   ) {}
 
   async create(dto: CreateSymbolDto): Promise<SymbolResponseDto> {
     try {
       const symbol = await this.model.create(this.normalizeCreateData(dto));
+      this.binanceProvider.subscribe({
+        name: symbol.name,
+        providerSymbol: symbol.providerSymbol,
+      });
       return this.toResponse(symbol);
     } catch (err) {
       if (this.isDuplicateKeyError(err)) {
@@ -40,6 +46,7 @@ export class SymbolsService {
     if (Object.keys(update).length === 0) {
       return this.findOne(id);
     }
+    const previous = await this.findByIdOrThrow(id);
 
     try {
       const symbol = await this.model
@@ -52,6 +59,16 @@ export class SymbolsService {
       if (!symbol) {
         throw new NotFoundException("Symbol not found");
       }
+      this.binanceProvider.updateSubscription(
+        {
+          name: previous.name,
+          providerSymbol: previous.providerSymbol,
+        },
+        {
+          name: symbol.name,
+          providerSymbol: symbol.providerSymbol,
+        },
+      );
       return this.toResponse(symbol);
     } catch (err) {
       if (this.isDuplicateKeyError(err)) {
@@ -62,10 +79,9 @@ export class SymbolsService {
   }
 
   async remove(id: string): Promise<{ success: true }> {
-    const symbol = await this.model.findByIdAndDelete(id).exec();
-    if (!symbol) {
-      throw new NotFoundException("Symbol not found");
-    }
+    const symbol = await this.findByIdOrThrow(id);
+    await this.model.deleteOne({ _id: id }).exec();
+    this.binanceProvider.unsubscribe(symbol.providerSymbol);
     return { success: true };
   }
 

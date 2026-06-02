@@ -56,15 +56,18 @@ npm run seed
   - client-only profile and public symbols list
   - Socket.IO auth via `access_token` cookie
   - socket events: `subscribe` / `unsubscribe` with `{ name }`, receives `price`
+- **BinanceProvider**:
+  - connects to Binance Spot WebSocket streams with `@binance/connector-typescript`
+  - subscribes existing DB symbols on bootstrap and new symbols on create
+  - maps `providerSymbol` ticks to client-facing symbol `name` and emits socket prices
 - Global `JwtAuthGuard` + `RolesGuard`, `@Public()` / `@Roles()` / `@CurrentUser()`
 - `ValidationPipe`, `ParseObjectIdPipe`, logging/transform interceptors
 - Default-admin seeder + standalone `npm run seed`
 - Swagger with cookie auth
 - Non-mutating local checks: `npm run build`, `npm run lint`, `npm run format:check`
 
-## What is stubbed (see TODOs, mapped to the commit plan)
-- `binance-provider` — WS connect, subscribe on symbol create, price forwarding
-  - install when implementing: `npm install @binance/connector-typescript`
+## What is still planned
+- Swagger/manual polish and deeper runtime testing with live Binance + Socket.IO clients.
 
 ---
 
@@ -89,7 +92,7 @@ src/
     admin/                     admin-only client management
     symbols/                   Symbol CRUD + pagination
     client/                    /me, /symbols + ClientGateway subscriptions
-    binance-provider/          Binance WS provider (stub)
+    binance-provider/          Binance WS provider + price forwarding
 ```
 
 ## Commit plan
@@ -107,5 +110,5 @@ src/
 12. feat: binance provider — WS stream + price forwarding to clients
 13. docs: swagger polish + README
 
-Commits 1–6, admin client management, symbol CRUD, and client module are
-implemented; the remaining commits fill the stubs.
+Core task modules are implemented; remaining work is docs polish and live
+end-to-end verification.
