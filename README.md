@@ -67,7 +67,7 @@ npm run seed
   - maps `providerSymbol` ticks to client-facing symbol `name` and emits socket prices
   - re-subscribes tracked streams after provider reconnect
 - Global `JwtAuthGuard` + `RolesGuard`, `@Public()` / `@Roles()` / `@CurrentUser()`
-- `ValidationPipe`, `ParseObjectIdPipe`, logging/transform interceptors
+- `ValidationPipe`, `ParseObjectIdPipe`, global HTTP logging interceptor
 - Default-admin seeder + standalone `npm run seed`
 - Swagger with cookie auth
 - Non-mutating local checks: `npm run build`, `npm run lint`, `npm run format:check`
@@ -90,7 +90,8 @@ src/
     guards/                    JwtAuthGuard, RolesGuard
     dto/                       shared request/response DTOs
     pipes/                     ParseObjectIdPipe
-    interceptors/              Logging, Transform
+    interceptors/              global HTTP logging
+    utils/                     shared helpers
   seeds/                       default-admin seeder + seed.ts entrypoint
   events/                      TickEvent contract
   modules/

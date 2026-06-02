@@ -10,6 +10,7 @@ import {
   PaginationDto,
 } from "../../common/dto/pagination.dto";
 import { Role } from "../../common/enums/role.enum";
+import { isDuplicateKeyError } from "../../common/utils/mongo-error.util";
 import { UsersService } from "../users/users.service";
 import { AdminClientResponseDto } from "./dto/admin-client-response.dto";
 import { CreateClientDto } from "./dto/create-client.dto";
@@ -35,7 +36,7 @@ export class AdminService {
       });
       return this.users.toPublicUser(user);
     } catch (err) {
-      if (this.isDuplicateKeyError(err)) {
+      if (isDuplicateKeyError(err)) {
         throw new ConflictException("Email already in use");
       }
       throw err;
@@ -69,14 +70,5 @@ export class AdminService {
   private emitDisconnect(userId: string): void {
     const payload: UserDisconnectEvent = { userId };
     this.events.emit(USER_DISCONNECT_EVENT, payload);
-  }
-
-  private isDuplicateKeyError(err: unknown): boolean {
-    return (
-      typeof err === "object" &&
-      err !== null &&
-      "code" in err &&
-      err.code === 11000
-    );
   }
 }

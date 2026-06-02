@@ -6,21 +6,26 @@ import {
   NestInterceptor,
 } from "@nestjs/common";
 import { Observable } from "rxjs";
-import { tap } from "rxjs/operators";
+import { finalize } from "rxjs/operators";
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger("HTTP");
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    if (context.getType() !== "http") {
+      return next.handle();
+    }
+
     const req = context.switchToHttp().getRequest();
+    const res = context.switchToHttp().getResponse();
     const started = Date.now();
     return next
       .handle()
       .pipe(
-        tap(() =>
+        finalize(() =>
           this.logger.log(
-            `${req.method} ${req.originalUrl} ${Date.now() - started}ms`,
+            `${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - started}ms`,
           ),
         ),
       );

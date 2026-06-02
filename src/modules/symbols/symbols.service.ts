@@ -11,6 +11,7 @@ import {
   PaginatedResult,
   PaginationDto,
 } from "../../common/dto/pagination.dto";
+import { isDuplicateKeyError } from "../../common/utils/mongo-error.util";
 import { SymbolResponseDto } from "./dto/symbol-response.dto";
 import { UpdateSymbolDto } from "./dto/update-symbol.dto";
 import { SymbolEntity, SymbolDocument } from "./schemas/symbol.schema";
@@ -33,7 +34,7 @@ export class SymbolsService {
       });
       return this.toResponse(symbol);
     } catch (err) {
-      if (this.isDuplicateKeyError(err)) {
+      if (isDuplicateKeyError(err)) {
         throw new ConflictException("Symbol already exists");
       }
       throw err;
@@ -74,7 +75,7 @@ export class SymbolsService {
       );
       return this.toResponse(symbol);
     } catch (err) {
-      if (this.isDuplicateKeyError(err)) {
+      if (isDuplicateKeyError(err)) {
         throw new ConflictException("Symbol already exists");
       }
       throw err;
@@ -191,14 +192,5 @@ export class SymbolsService {
       name: symbol.name,
       price: symbol.price,
     };
-  }
-
-  private isDuplicateKeyError(err: unknown): boolean {
-    return (
-      typeof err === "object" &&
-      err !== null &&
-      "code" in err &&
-      err.code === 11000
-    );
   }
 }
