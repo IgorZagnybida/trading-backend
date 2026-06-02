@@ -1,8 +1,19 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { User, UserDocument } from "./schemas/user.schema";
 import { Role } from "../../common/enums/role.enum";
+
+export interface PublicUser {
+  id: string;
+  email: string;
+  role: Role;
+  socketEnabled: boolean;
+}
 
 @Injectable()
 export class UsersService {
@@ -18,8 +29,15 @@ export class UsersService {
     return this.userModel.findById(id).exec();
   }
 
+  findByEmail(email: string) {
+    return this.userModel.findOne({ email: this.normalizeEmail(email) }).exec();
+  }
+
   findByEmailWithSecret(email: string) {
-    return this.userModel.findOne({ email }).select("+passwordHash").exec();
+    return this.userModel
+      .findOne({ email: this.normalizeEmail(email) })
+      .select("+passwordHash")
+      .exec();
   }
 
   findByIdWithRefresh(id: string) {
@@ -41,5 +59,41 @@ export class UsersService {
     }
   }
 
-  // TODO (commit 8): used by AdminService for create/remove client
+  async findClientByIdOrThrow(id: string): Promise<UserDocument> {
+    const user = await this.findById(id);
+    if (!user) {
+      throw new NotFoundException("Client not found");
+    }
+    if (user.role !== Role.Client) {
+      throw new ForbiddenException("Only client users can be managed here");
+    }
+    return user;
+  }
+
+  async setClientSocketEnabled(
+    id: string,
+    enabled: boolean,
+  ): Promise<UserDocument> {
+    const user = await this.findClientByIdOrThrow(id);
+    user.socketEnabled = enabled;
+    return user.save();
+  }
+
+  async deleteById(id: string): Promise<boolean> {
+    const user = await this.userModel.findByIdAndDelete(id).exec();
+    return Boolean(user);
+  }
+
+  toPublicUser(user: UserDocument): PublicUser {
+    return {
+      id: String(user._id),
+      email: user.email,
+      role: user.role,
+      socketEnabled: user.socketEnabled,
+    };
+  }
+
+  private normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
+  }
 }

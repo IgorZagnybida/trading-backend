@@ -46,6 +46,9 @@ npm run seed
 - **Auth**: `POST /login`, `PUT /refresh`, `PUT /logout`
   - access + refresh JWT stored in **httpOnly cookies**
   - refresh-token rotation (hashed in DB)
+- **Admin**: `POST /admin/create`, `PUT /admin/disable-socket/:id`, `DELETE /admin/remove/:id`
+  - admin-only via role guard
+  - client socket disable emits an event and drops live sockets
 - Global `JwtAuthGuard` + `RolesGuard`, `@Public()` / `@Roles()` / `@CurrentUser()`
 - `ValidationPipe`, `ParseObjectIdPipe`, logging/transform interceptors
 - Default-admin seeder + standalone `npm run seed`
@@ -54,7 +57,6 @@ npm run seed
 
 ## What is stubbed (see TODOs, mapped to the commit plan)
 - `symbols` — CRUD + paginated `POST /symbols/all`
-- `admin` — create / disable-socket / remove client
 - `client` — `/me`, `/symbols`, Socket.IO gateway (subscribe / unsubscribe)
 - `binance-provider` — WS connect, subscribe on symbol create, price forwarding
   - install when implementing: `npm install @binance/connector-typescript`
@@ -79,7 +81,7 @@ src/
   modules/
     users/                     User schema + service
     auth/                      root login/logout/refresh, JWT strategies, guards
-    admin/                     admin-only client management (stub)
+    admin/                     admin-only client management
     symbols/                   Symbol CRUD + pagination (stub)
     client/                    /me, /symbols + ClientGateway (stub)
     binance-provider/          Binance WS provider (stub)
@@ -100,4 +102,5 @@ src/
 12. feat: binance provider — WS stream + price forwarding to clients
 13. docs: swagger polish + README
 
-Commits 1–6 are implemented in this skeleton; 7–13 fill the stubs.
+Commits 1–6 and admin client management are implemented; the remaining commits
+fill the stubs.
