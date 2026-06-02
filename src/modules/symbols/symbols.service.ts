@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
+import { ClientSymbolResponseDto } from "./dto/client-symbol-response.dto";
 import { CreateSymbolDto } from "./dto/create-symbol.dto";
 import { PaginatedResult, PaginationDto } from "./dto/pagination.dto";
 import { SymbolResponseDto } from "./dto/symbol-response.dto";
@@ -94,12 +95,21 @@ export class SymbolsService {
     };
   }
 
-  async findPublic(): Promise<SymbolResponseDto[]> {
+  async findPublic(): Promise<ClientSymbolResponseDto[]> {
     const symbols = await this.model
       .find({ public: true })
       .sort({ name: 1, _id: 1 })
       .exec();
-    return symbols.map((symbol) => this.toResponse(symbol));
+    return symbols.map((symbol) => this.toClientResponse(symbol));
+  }
+
+  async findPublicByName(
+    name: string,
+  ): Promise<ClientSymbolResponseDto | null> {
+    const symbol = await this.model
+      .findOne({ name: this.normalizeName(name), public: true })
+      .exec();
+    return symbol ? this.toClientResponse(symbol) : null;
   }
 
   // On create -> call BinanceProvider.subscribe(providerSymbol)  (commit 12)
@@ -156,6 +166,14 @@ export class SymbolsService {
       public: symbol.public,
       price: symbol.price,
       providerSymbol: symbol.providerSymbol,
+    };
+  }
+
+  private toClientResponse(symbol: SymbolDocument): ClientSymbolResponseDto {
+    return {
+      id: String(symbol._id),
+      name: symbol.name,
+      price: symbol.price,
     };
   }
 

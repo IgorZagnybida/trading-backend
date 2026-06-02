@@ -1,6 +1,9 @@
 import {
+  ConnectedSocket,
+  MessageBody,
   OnGatewayConnection,
   OnGatewayDisconnect,
+  SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
 } from "@nestjs/websockets";
@@ -14,8 +17,20 @@ import {
   USER_DISCONNECT_EVENT,
   UserDisconnectEvent,
 } from "../../events/user.event";
+import { TICK_EVENT, TickEvent } from "../../events/tick.event";
 import type { JwtPayload } from "../auth/strategies/jwt-access.strategy";
+import { ClientService } from "./client.service";
 import { UsersService } from "../users/users.service";
+
+interface SymbolSubscriptionPayload {
+  name?: unknown;
+}
+
+interface SubscriptionResponse {
+  success: boolean;
+  name?: string;
+  error?: string;
+}
 
 @WebSocketGateway({ cors: { origin: true, credentials: true } })
 export class ClientGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -26,6 +41,7 @@ export class ClientGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly users: UsersService,
+    private readonly clientService: ClientService,
   ) {}
 
   async handleConnection(client: Socket): Promise<void> {
@@ -59,8 +75,21 @@ export class ClientGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.logger.log(`Socket disconnected: ${client.id}`);
   }
 
-  // TODO (commit 10): @SubscribeMessage('subscribe')   -> client.join(`symbol:${name}`)
-  // TODO (commit 10): @SubscribeMessage('unsubscribe') -> client.leave(`symbol:${name}`)
+  @SubscribeMessage("subscribe")
+  async subscribe(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: SymbolSubscriptionPayload,
+  ): Promise<SubscriptionResponse> {
+    return this.handleSymbolSubscription(client, payload, "join");
+  }
+
+  @SubscribeMessage("unsubscribe")
+  async unsubscribe(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: SymbolSubscriptionPayload,
+  ): Promise<SubscriptionResponse> {
+    return this.handleSymbolSubscription(client, payload, "leave");
+  }
 
   @OnEvent(USER_DISCONNECT_EVENT)
   handleUserDisconnect(payload: UserDisconnectEvent): void {
@@ -72,8 +101,74 @@ export class ClientGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.logger.log(`Force-disconnected sockets for user ${userId}`);
   }
 
-  // TODO (commit 12): @OnEvent(TICK_EVENT) emitPrice(tick)
-  //   -> this.server.to(`symbol:${tick.name}`).emit('price', tick)
+  @OnEvent(TICK_EVENT)
+  emitPrice(tick: TickEvent): void {
+    this.server.to(this.symbolRoom(tick.name)).emit("price", {
+      name: tick.name,
+      price: tick.price,
+      timestamp: tick.timestamp,
+    });
+  }
+
+  private async handleSymbolSubscription(
+    client: Socket,
+    payload: SymbolSubscriptionPayload,
+    action: "join" | "leave",
+  ): Promise<SubscriptionResponse> {
+    try {
+      await this.ensureSocketUserCanSubscribe(client);
+
+      const requestedName = this.extractSymbolName(payload);
+      if (!requestedName) {
+        return { success: false, error: "Symbol name is required" };
+      }
+
+      const symbol =
+        await this.clientService.findAvailableSymbolByName(requestedName);
+      if (!symbol) {
+        return { success: false, error: "Symbol is not available" };
+      }
+
+      const room = this.symbolRoom(symbol.name);
+      if (action === "join") {
+        await client.join(room);
+      } else {
+        await client.leave(room);
+      }
+
+      return { success: true, name: symbol.name };
+    } catch (err) {
+      return {
+        success: false,
+        error: (err as Error).message || "Socket request failed",
+      };
+    }
+  }
+
+  private async ensureSocketUserCanSubscribe(client: Socket): Promise<void> {
+    const userId = client.data.userId;
+    if (typeof userId !== "string") {
+      throw new Error("Socket is not authenticated");
+    }
+
+    const user = await this.users.findClientByIdOrThrow(userId);
+    if (!user.socketEnabled) {
+      throw new Error("Socket access denied");
+    }
+  }
+
+  private extractSymbolName(payload: SymbolSubscriptionPayload): string | null {
+    if (!payload || typeof payload.name !== "string") {
+      return null;
+    }
+
+    const name = payload.name.trim();
+    return name.length > 0 ? name : null;
+  }
+
+  private symbolRoom(name: string): string {
+    return `symbol:${name}`;
+  }
 
   private extractAccessToken(client: Socket): string | null {
     const cookieHeader = client.handshake.headers.cookie;
