@@ -15,7 +15,6 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Types } from "mongoose";
 import { Roles } from "../../common/decorators/roles.decorator";
 import { PaginationDto } from "../../common/dto/pagination.dto";
 import { Role } from "../../common/enums/role.enum";
@@ -49,28 +48,43 @@ export class SymbolsController {
 
   @Get(":id")
   @ApiOperation({ summary: "Get a symbol by id" })
-  @ApiParam({ name: "id", description: "Symbol Mongo ObjectId" })
+  @ApiParam({
+    name: "id",
+    type: String,
+    example: "6a206e82a7a6bede6a37c18c",
+    description: "Symbol Mongo ObjectId",
+  })
   @ApiOkResponse({ type: SymbolResponseDto })
-  findOne(@Param("id", ParseObjectIdPipe) id: Types.ObjectId) {
-    return this.symbols.findOne(id.toString());
+  findOne(@Param("id", ParseObjectIdPipe) id: string) {
+    return this.symbols.findOne(id);
   }
 
   @Put(":id")
   @ApiOperation({ summary: "Update a symbol" })
-  @ApiParam({ name: "id", description: "Symbol Mongo ObjectId" })
+  @ApiParam({
+    name: "id",
+    type: String,
+    example: "6a206e82a7a6bede6a37c18c",
+    description: "Symbol Mongo ObjectId",
+  })
   @ApiOkResponse({ type: SymbolResponseDto })
   update(
-    @Param("id", ParseObjectIdPipe) id: Types.ObjectId,
+    @Param("id", ParseObjectIdPipe) id: string,
     @Body() dto: UpdateSymbolDto,
   ) {
-    return this.symbols.update(id.toString(), dto);
+    return this.symbols.update(id, dto);
   }
 
   @Delete(":id")
   @ApiOperation({ summary: "Delete a symbol" })
-  @ApiParam({ name: "id", description: "Symbol Mongo ObjectId" })
+  @ApiParam({
+    name: "id",
+    type: String,
+    example: "6a206e82a7a6bede6a37c18c",
+    description: "Symbol Mongo ObjectId",
+  })
   @ApiOkResponse({ schema: { example: { success: true } } })
-  remove(@Param("id", ParseObjectIdPipe) id: Types.ObjectId) {
-    return this.symbols.remove(id.toString());
+  remove(@Param("id", ParseObjectIdPipe) id: string) {
+    return this.symbols.remove(id);
   }
 }

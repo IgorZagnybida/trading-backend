@@ -7,7 +7,6 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Types } from "mongoose";
 import { Roles } from "../../common/decorators/roles.decorator";
 import { Role } from "../../common/enums/role.enum";
 import { ParseObjectIdPipe } from "../../common/pipes/parse-object-id.pipe";
@@ -42,25 +41,40 @@ export class AdminController {
   @ApiOperation({
     summary: "Disable a client's socket access and drop live sockets",
   })
-  @ApiParam({ name: "id", description: "Client Mongo ObjectId" })
+  @ApiParam({
+    name: "id",
+    type: String,
+    example: "6a206e82a7a6bede6a37c18c",
+    description: "Client Mongo ObjectId",
+  })
   @ApiOkResponse({ schema: { example: { success: true } } })
-  disableSocket(@Param("id", ParseObjectIdPipe) id: Types.ObjectId) {
-    return this.admin.disableSocket(id.toString());
+  disableSocket(@Param("id", ParseObjectIdPipe) id: string) {
+    return this.admin.disableSocket(id);
   }
 
   @Put("enable-socket/:id")
   @ApiOperation({ summary: "Enable a client's socket access" })
-  @ApiParam({ name: "id", description: "Client Mongo ObjectId" })
+  @ApiParam({
+    name: "id",
+    type: String,
+    example: "6a206e82a7a6bede6a37c18c",
+    description: "Client Mongo ObjectId",
+  })
   @ApiOkResponse({ schema: { example: { success: true } } })
-  enableSocket(@Param("id", ParseObjectIdPipe) id: Types.ObjectId) {
-    return this.admin.enableSocket(id.toString());
+  enableSocket(@Param("id", ParseObjectIdPipe) id: string) {
+    return this.admin.enableSocket(id);
   }
 
   @Delete("remove/:id")
   @ApiOperation({ summary: "Remove a client user" })
-  @ApiParam({ name: "id", description: "Client Mongo ObjectId" })
+  @ApiParam({
+    name: "id",
+    type: String,
+    example: "6a206e82a7a6bede6a37c18c",
+    description: "Client Mongo ObjectId",
+  })
   @ApiOkResponse({ schema: { example: { success: true } } })
-  remove(@Param("id", ParseObjectIdPipe) id: Types.ObjectId) {
-    return this.admin.removeClient(id.toString());
+  remove(@Param("id", ParseObjectIdPipe) id: string) {
+    return this.admin.removeClient(id);
   }
 }
