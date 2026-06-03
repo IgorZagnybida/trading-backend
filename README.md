@@ -48,12 +48,12 @@ npm run seed
   - refresh-token rotation (hashed in DB)
 - **Admin**: `POST /admin/create`, `PUT /admin/disable-socket/:id`, `DELETE /admin/remove/:id`
   - admin-only via role guard
-  - `POST /admin/clients/all` returns paginated clients: `{ data, total, page, count, lastPage }`
+  - `GET /admin/clients?page=1&count=10` returns paginated clients: `{ data, total, page, count, lastPage }`
   - `PUT /admin/enable-socket/:id` restores socket access for a client
   - client socket disable emits an event and drops live sockets
-- **Symbols**: `POST /symbols`, `GET /symbols/:id`, `PUT /symbols/:id`, `DELETE /symbols/:id`, `POST /symbols/all`
+- **Symbols**: `GET /symbols`, `POST /symbols`, `GET /symbols/:id`, `PUT /symbols/:id`, `DELETE /symbols/:id`
   - admin-only CRUD for `{ name, public, price, providerSymbol }`
-  - paginated `/all` response: `{ data, total, page, count, lastPage }`
+  - paginated list response: `{ data, total, page, count, lastPage }`
 - **Client**: `GET /client/me`, `GET /client/symbols`
   - client-only profile and public symbols list
   - public symbols hide internal Binance `providerSymbol`

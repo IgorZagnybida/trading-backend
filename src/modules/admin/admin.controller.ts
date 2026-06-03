@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Param, Post, Put } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+} from "@nestjs/common";
 import {
   ApiCookieAuth,
   ApiCreatedResponse,
@@ -30,10 +39,10 @@ export class AdminController {
     return this.admin.createClient(dto);
   }
 
-  @Post("clients/all")
+  @Get("clients")
   @ApiOperation({ summary: "Get paginated client users list" })
   @ApiOkResponse({ type: PaginatedClientsResponseDto })
-  clients(@Body() dto: PaginationDto) {
+  clients(@Query() dto: PaginationDto) {
     return this.admin.listClients(dto);
   }
 

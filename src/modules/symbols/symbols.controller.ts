@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from "@nestjs/common";
 import {
   ApiCookieAuth,
@@ -32,10 +33,10 @@ import { SymbolsService } from "./symbols.service";
 export class SymbolsController {
   constructor(private readonly symbols: SymbolsService) {}
 
-  @Post("all")
+  @Get()
   @ApiOperation({ summary: "Get paginated symbols list" })
   @ApiOkResponse({ type: PaginatedSymbolsResponseDto })
-  all(@Body() dto: PaginationDto) {
+  all(@Query() dto: PaginationDto) {
     return this.symbols.paginate(dto);
   }
 
