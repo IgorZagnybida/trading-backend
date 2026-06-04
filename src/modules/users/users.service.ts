@@ -54,15 +54,6 @@ export class UsersService {
       .exec();
   }
 
-  async setSocketEnabled(id: string, enabled: boolean): Promise<void> {
-    const res = await this.userModel
-      .updateOne({ _id: id }, { socketEnabled: enabled })
-      .exec();
-    if (res.matchedCount === 0) {
-      throw new NotFoundException("User not found");
-    }
-  }
-
   async findClientByIdOrThrow(id: string): Promise<UserDocument> {
     const user = await this.findById(id);
     if (!user) {

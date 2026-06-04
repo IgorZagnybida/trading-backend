@@ -40,7 +40,8 @@ export class AuthController {
   }
 
   private clearCookieOptions(): CookieOptions {
-    const { maxAge: _maxAge, ...options } = this.cookieOptions(0);
+    const options = this.cookieOptions(0);
+    delete options.maxAge;
     return options;
   }
 
