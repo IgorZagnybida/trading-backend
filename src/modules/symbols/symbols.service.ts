@@ -8,6 +8,7 @@ import { Model } from "mongoose";
 import { ClientSymbolResponseDto } from "./dto/client-symbol-response.dto";
 import { CreateSymbolDto } from "./dto/create-symbol.dto";
 import {
+  normalizePagination,
   PaginatedResult,
   PaginationDto,
 } from "../../common/dto/pagination.dto";
@@ -92,8 +93,7 @@ export class SymbolsService {
   async paginate(
     dto: PaginationDto = new PaginationDto(),
   ): Promise<PaginatedResult<SymbolResponseDto>> {
-    const page = dto.page ?? 1;
-    const count = dto.count ?? 10;
+    const { page, count } = normalizePagination(dto);
     const skip = (page - 1) * count;
 
     const [symbols, total] = await Promise.all([

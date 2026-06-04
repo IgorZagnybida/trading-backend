@@ -8,6 +8,7 @@ import { Model } from "mongoose";
 import { User, UserDocument } from "./schemas/user.schema";
 import { Role } from "../../common/enums/role.enum";
 import {
+  normalizePagination,
   PaginatedResult,
   PaginationDto,
 } from "../../common/dto/pagination.dto";
@@ -77,8 +78,7 @@ export class UsersService {
   async paginateClients(
     dto: PaginationDto = new PaginationDto(),
   ): Promise<PaginatedResult<PublicUser>> {
-    const page = dto.page ?? 1;
-    const count = dto.count ?? 10;
+    const { page, count } = normalizePagination(dto);
     const skip = (page - 1) * count;
     const filter = { role: Role.Client };
 

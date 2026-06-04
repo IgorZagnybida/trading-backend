@@ -2,8 +2,10 @@ import {
   Body,
   Controller,
   Delete,
+  DefaultValuePipe,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
   Query,
@@ -14,12 +16,12 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import { Roles } from "../../common/decorators/roles.decorator";
 import { Role } from "../../common/enums/role.enum";
 import { ParseObjectIdPipe } from "../../common/pipes/parse-object-id.pipe";
-import { PaginationDto } from "../../common/dto/pagination.dto";
 import { AdminService } from "./admin.service";
 import { AdminClientResponseDto } from "./dto/admin-client-response.dto";
 import { CreateClientDto } from "./dto/create-client.dto";
@@ -41,9 +43,14 @@ export class AdminController {
 
   @Get("clients")
   @ApiOperation({ summary: "Get paginated client users list" })
+  @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
+  @ApiQuery({ name: "count", required: false, type: Number, example: 10 })
   @ApiOkResponse({ type: PaginatedClientsResponseDto })
-  clients(@Query() dto: PaginationDto) {
-    return this.admin.listClients(dto);
+  clients(
+    @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query("count", new DefaultValuePipe(10), ParseIntPipe) count: number,
+  ) {
+    return this.admin.listClients({ page, count });
   }
 
   @Put("disable-socket/:id")
